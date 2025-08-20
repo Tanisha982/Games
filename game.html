@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Catch the Falling Boxes</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  #gameCanvas {
+    background: #222;
+    border-radius: 10px;
+    display: block;
+    margin: 20px auto;
+    box-shadow: 0 0 15px rgba(0,0,0,0.7);
+  }
+
+  #score {
+    color: #fff;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+
+  const basket = {
+    width: 80,
+    height: 20,
+    x: canvas.width / 2 - 40,
+    y: canvas.height - 30,
+    speed: 7,
+    dx: 0
+  };
+
+  const box = {
+    width: 30,
+    height: 30,
+    x: Math.random() * (canvas.width - 30),
+    y: -30,
+    speed: 3
+  };
+
+  let score = 0;
+
+  function drawBasket() {
+    ctx.fillStyle = '#f39c12';
+    ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+    // basket base
+    ctx.fillStyle = '#e67e22';
+    ctx.fillRect(basket.x + 10, basket.y - 10, basket.width - 20, 10);
+  }
+
+  function drawBox() {
+    ctx.fillStyle = '#27ae60';
+    ctx.fillRect(box.x, box.y, box.width, box.height);
+  }
+
+  function clear() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function moveBasket() {
+    basket.x += basket.dx;
+
+    // Boundary detection
+    if (basket.x < 0) basket.x = 0;
+    if (basket.x + basket.width > canvas.width) basket.x = canvas.width - basket.width;
+  }
+
+  function moveBox() {
+    box.y += box.speed;
+    if (box.y > canvas.height) {
+      resetBox();
+    }
+  }
+
+  function resetBox() {
+    box.x = Math.random() * (canvas.width - box.width);
+    box.y = -box.height;
+  }
+
+  function detectCollision() {
+    if (
+      box.y + box.height >= basket.y &&
+      box.x + box.width > basket.x &&
+      box.x < basket.x + basket.width
+    ) {
+      score++;
+      scoreEl.textContent = 'Score: ' + score;
+      resetBox();
+      // Speed up the box slightly every catch
+      box.speed += 0.2;
+    }
+  }
+
+  function update() {
+    clear();
+    drawBasket();
+    drawBox();
+    moveBasket();
+    moveBox();
+    detectCollision();
+
+    requestAnimationFrame(update);
+  }
+
+  // Keyboard event handlers
+  function keyDownHandler(e) {
+    if (e.key === 'ArrowRight' || e.key === 'Right') {
+      basket.dx = basket.speed;
+    } else if (e.key === 'ArrowLeft' || e.key === 'Left') {
+      basket.dx = -basket.speed;
+    }
+  }
+
+  function keyUpHandler(e) {
+    if (
+      e.key === 'ArrowRight' || e.key === 'Right' ||
+      e.key === 'ArrowLeft' || e.key === 'Left'
+    ) {
+      basket.dx = 0;
+    }
+  }
+
+  document.addEventListener('keydown', keyDownHandler);
+  document.addEventListener('keyup', keyUpHandler);
+
+  update(); // Start the game loop
+</script>
+
+</body>
+</html>
